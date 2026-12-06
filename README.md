@@ -4,6 +4,10 @@ Aplicação web pessoal para centralizar informações relacionadas ao **Volkswa
 
 > **Categoria:** gestão pessoal de veículo · **Repositório:** [golf-manager](https://github.com/Eliseu-Oliveira/golf-manager)
 
+## Edição 2027
+
+[Explorar o relatório demonstrativo](https://golf-generation.netlify.app/?demo=1). Selecione ano e mês para consultar gastos fictícios. Na garagem pessoal, o Relatório Mensal usa o mesmo seletor com os lançamentos do veículo.
+
 ## Motivação
 
 O Golf Manager foi concebido para reunir informações do veículo em um único ambiente digital, com estrutura preparada para desenvolvimento web, publicação e uso em diferentes dispositivos.

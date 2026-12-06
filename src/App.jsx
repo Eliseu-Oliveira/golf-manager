@@ -1,3 +1,4 @@
+import { AnnualOverview } from "./AnnualOverview.jsx";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import {
   auth, db, googleProvider,
@@ -235,7 +236,8 @@ function QuickAdd({T,data,onSave,onClose}){
   const [posto,setPosto]=useState("");
   const [pessoa,setPessoa]=useState(PESSOAS[0]);
   const total=litros&&precoL?+(+litros*+precoL).toFixed(2):0;
-  const today=new Date().toISOString().slice(0,10);
+  const now = new Date();
+  const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
   return <MWrap T={T} onClose={onClose}>
     <MHead T={T} title="⚡ Abastecimento Rápido" onClose={onClose}/>
     <div style={{fontSize:13,color:T.sub,marginBottom:16}}>Registro simplificado — 3 campos obrigatórios.</div>
@@ -453,7 +455,8 @@ export default function App(){
     // relatório mensal atual
     const hoje=new Date();
     const mesAtual=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,"0")}`;
-    const mesAnt=meses[meses.length-2]||null;
+    const anterior = new Date(hoje.getFullYear(), hoje.getMonth() - 1, 1);
+    const mesAnt = anterior.getFullYear() + "-" + String(anterior.getMonth() + 1).padStart(2, "0");
     const totalMesAtual=mesMap[mesAtual]?Object.values(mesMap[mesAtual]).reduce((a,b)=>a+b,0):0;
     const totalMesAnt=mesAnt&&mesMap[mesAnt]?Object.values(mesMap[mesAnt]).reduce((a,b)=>a+b,0):0;
     const varMes=totalMesAnt>0?((totalMesAtual-totalMesAnt)/totalMesAnt)*100:0;
@@ -539,6 +542,7 @@ export default function App(){
           <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
           Entrar com Google
         </button>
+        <a href="/?demo=1" style={{display:"block",marginBottom:18,color:DARK.accent}}>Explorar demonstração 2027</a>
         <div style={{fontSize:12,color:DARK.muted,lineHeight:1.6}}>
           Os dados ficam sincronizados entre<br/>todos os seus dispositivos automaticamente.
         </div>
@@ -849,9 +853,6 @@ function PageContent({T,b,Pc,Uc,data,S,smartAlerts,alertCount,tab,setTab,openMod
 
   // ══ RELATÓRIO MENSAL ══
   if(tab==="mensal"){
-    const hoje=new Date();
-    const mesAtual=`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,"0")}`;
-    
     const mesData=S.mesMap[mesSel]||{ab:0,oleo:0,serv:0,pneu:0,doc:0};
     const totalMes=Object.values(mesData).reduce((a,b)=>a+b,0);
     const abMes=data.abastecimentos.filter(a=>a.data?.slice(0,7)===mesSel);
@@ -864,12 +865,9 @@ function PageContent({T,b,Pc,Uc,data,S,smartAlerts,alertCount,tab,setTab,openMod
     return (
       <div>
         <PageHdr T={T} title="Relatório Mensal" sub="Resumo detalhado por mês"/>
-        <div style={{display:"flex",gap:10,alignItems:"center",marginBottom:20,flexWrap:"wrap"}}>
-          <select value={mesSel} onChange={e=>setMesSel(e.target.value)} style={{background:T.card,border:`1px solid ${T.border}`,borderRadius:10,padding:"10px 14px",color:T.white,fontSize:14,fontWeight:700,outline:"none",fontFamily:"inherit"}}>
-            {[...new Set([mesAtual,...Object.keys(S.mesMap)])].sort().reverse().map(m=>{const[y,mo]=m.split("-");return <option key={m} value={m}>{mesNome(mo)} {y}</option>;})}
-          </select>
-          {totalMes===0&&<span style={{fontSize:13,color:T.muted}}>Nenhum gasto registrado neste mês.</span>}
-        </div>
+        <AnnualOverview records={S.mesMap} selected={mesSel} onSelect={setMesSel} />
+        <h3>{mesNome(mesSel.slice(5))} de {mesSel.slice(0,4)}</h3>
+        {totalMes===0 && <p>Nenhum gasto registrado neste mês.</p>}
         {totalMes>0&&<>
           <Grid cols={150}>
             {[{l:"Total do Mês",v:fmtR(totalMes),c:T.accent},{l:"Km Rodados",v:kmMes?fmtKm(kmMes)+" km":"—",c:T.blue},{l:"Litros",v:litrosMes?`${litrosMes.toFixed(1)}L`:"—",c:T.green},{l:"Abastecimentos",v:String(abMes.length),c:T.purple}].map(k=><SCard T={T} key={k.l} c={k.c}><div style={{fontSize:11,fontWeight:600,color:T.muted,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:5}}>{k.l}</div><div style={{fontSize:20,fontWeight:800,color:k.c}}>{k.v}</div></SCard>)}

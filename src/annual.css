@@ -1,0 +1,15 @@
+.gm-year { margin: 0 0 1.25rem; padding: clamp(1rem, 3vw, 1.75rem); border: 1px solid currentColor; border-radius: 16px; }
+.gm-year header { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 1rem; }
+.gm-year h2, .gm-year p { margin: 0 0 .5rem; }
+.gm-year select { font: inherit; padding: .35rem; border-radius: .4rem; }
+.gm-year .gm-total { font-size: 2rem; font-weight: 700; margin: 1rem 0; }
+.gm-months { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 7.5rem),1fr)); gap: .5rem; }
+.gm-months button { font: inherit; text-align: left; color: inherit; background: transparent; border: 1px solid #798895; border-radius: .6rem; padding: .65rem; cursor: pointer; }
+.gm-months strong { display: block; margin-top: .4rem; }
+.gm-months button[aria-pressed="true"] { background: #095252; color: white; border-color: #58cbbc; }
+.gm-demo { box-sizing: border-box; min-height: 100vh; background: #0c1720; color: #eff7fa; font: 1rem/1.5 system-ui,sans-serif; padding: clamp(1rem,5vw,4rem); }
+.gm-shell { max-width: 60rem; margin: auto; }
+.gm-demo h1 { font-size: clamp(1.8rem,5vw,3.4rem); margin: .4rem 0; line-height: 1.1; }
+.gm-demo .gm-year { background: #132631; border-color: #526773; }
+.gm-demo dl div { display: flex; justify-content: space-between; max-width: 28rem; padding: .4rem 0; border-bottom: 1px solid #526773; }
+.gm-demo a { color: #8ce4d6; }
