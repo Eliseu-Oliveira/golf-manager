@@ -7,6 +7,7 @@ Aplicação web pessoal para centralizar informações relacionadas ao **Volkswa
 ## Edição 2027
 
 [Explorar o relatório demonstrativo](https://golf-generation.netlify.app/?demo=1). Selecione ano e mês para consultar gastos fictícios. Na garagem pessoal, o Relatório Mensal usa o mesmo seletor com os lançamentos do veículo.
+![Relatório do Golf Manager com o gráfico de gastos de 2027 e as despesas de janeiro divididas entre combustível e óleo](https://raw.githubusercontent.com/Eliseu-Oliveira/Portfolio-React/main/docs/projetos/golf-manager-relatorio.webp)
 
 ## Motivação
 
