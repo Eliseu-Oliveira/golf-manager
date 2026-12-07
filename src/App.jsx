@@ -293,16 +293,38 @@ function Onboarding({T,onFinish}){
 }
 
 // ─── MAIN APP ────────────────────────────────────────────────────────────────
-export default function App(){
-  const [data,setData]     = useState(loadLocalData);
-  const [tab,setTab]       = useState("dashboard");
+function createDemoData() {
+  const fuel = (id, data, km, litros, pessoa) => ({
+    id, data, km, litros, pessoa, valorLitro: 6, total: litros * 6,
+    tipo: "Gasolina", posto: "Posto Central",
+  });
+  return {
+    ...INITIAL, onboardingDone: true, car: { ...INITIAL.car, kmAtual: 149520 },
+    abastecimentos: [
+      fuel(4, "2027-03-12", 149520, 32.5, "Eliseu"),
+      fuel(3, "2027-02-10", 149210, 35, "Elias"),
+      fuel(2, "2027-01-16", 148860, 40, "Eliseu"),
+      fuel(1, "2026-12-18", 148480, 30, "Elias"),
+    ],
+    trocasOleo: [{id:5, data:"2027-01-18", km:148870, valor:150, oficina:"Oficina Central", proxKm:158870}],
+    pneus: [{id:6, data:"2027-02-12", km:149220, tipo:"Substituição", valor:320}],
+    servicos: [
+      {id:7, data:"2027-03-13", km:149520, tipo:"Alinhamento", valor:90},
+      {id:8, data:"2026-12-19", km:148490, tipo:"Balanceamento", valor:95},
+    ],
+  };
+}
+
+export default function App({demo = false}){
+  const [data,setData]     = useState(demo ? createDemoData : loadLocalData);
+  const [tab,setTab]       = useState(demo ? "mensal" : "dashboard");
   const [modal,setModal]   = useState(null);
   const [form,setForm]     = useState({});
   const [toasts,setToasts] = useState([]);
   const [darkMode,setDark] = useState(true);
   const [mobile,setMobile] = useState(typeof window!=="undefined"&&window.innerWidth<700);
   const [user,setUser]     = useState(null);   // Firebase auth user
-  const [authLoading,setAuthLoading] = useState(true);
+  const [authLoading,setAuthLoading] = useState(!demo);
   const [syncing,setSyncing] = useState(false);
   const saveTimeout = useRef(null);
   const [showMenu,setShowMenu] = useState(false);
@@ -313,7 +335,7 @@ export default function App(){
   const [calcGas,setCalcGas] = useState("");
   const [calcEta,setCalcEta] = useState("");
   const hoje0=new Date();
-  const [mesSel,setMesSel] = useState(`${hoje0.getFullYear()}-${String(hoje0.getMonth()+1).padStart(2,"0")}`);
+  const [mesSel,setMesSel] = useState(demo ? "2027-01" : `${hoje0.getFullYear()}-${String(hoje0.getMonth()+1).padStart(2,"0")}`);
 
   const T = darkMode ? DARK : LIGHT;
   const b = mkBtn(T);
@@ -323,6 +345,7 @@ export default function App(){
   useEffect(()=>{ const h=()=>setMobile(window.innerWidth<700); window.addEventListener("resize",h); return()=>window.removeEventListener("resize",h); },[]);
   // ── AUTH LISTENER ─────────────────────────────────────────────────────────
   useEffect(()=>{
+    if (demo) return;
     // Handle redirect result (mobile login)
     checkRedirectResult().then(async (result) => {
       if (result?.user) {
@@ -345,7 +368,7 @@ export default function App(){
       }
     });
     return unsub;
-  },[]);
+  },[demo]);
 
   // ── REALTIME SYNC (listen to Firestore changes from other devices) ──────────
   useEffect(()=>{
@@ -364,6 +387,7 @@ export default function App(){
 
   // ── SAVE: local always, Firestore debounced when logged in ─────────────────
   useEffect(()=>{
+    if (demo) return;
     saveLocalData(data);
     if(!user) return;
     if(saveTimeout.current) clearTimeout(saveTimeout.current);
@@ -372,7 +396,7 @@ export default function App(){
       saveFirestoreData(data).finally(()=>setSyncing(false));
     }, 1500);
     return ()=>{ if(saveTimeout.current) clearTimeout(saveTimeout.current); };
-  },[data,user]);
+  },[data,user,demo]);
 
   const toast=useCallback((msg,color,icon)=>{ const id=Date.now(); setToasts(t=>[...t,{id,msg,color,icon}]); setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),2800); },[]);
 
@@ -532,7 +556,7 @@ export default function App(){
   );
 
   // ── LOGIN SCREEN ──────────────────────────────────────────────────────────
-  if(!user) return (
+  if(!user && !demo) return (
     <div style={{minHeight:"100vh",background:DARK.bg,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
       <div style={{background:DARK.card,border:`1px solid ${DARK.border}`,borderRadius:24,padding:40,width:"100%",maxWidth:380,textAlign:"center"}}>
         <div style={{fontSize:56,marginBottom:16}}>🚗</div>
@@ -563,10 +587,10 @@ export default function App(){
       <div style={{padding:"12px 14px",borderBottom:`1px solid ${T.border}`,display:"flex",alignItems:"center",gap:10}}>
         {user?.photoURL&&<img src={user.photoURL} alt="" style={{width:32,height:32,borderRadius:"50%",flexShrink:0}}/>}
         <div style={{flex:1,minWidth:0}}>
-          <div style={{fontSize:12,fontWeight:700,color:T.white,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{user?.displayName||"Usuário"}</div>
-          <div style={{fontSize:10,color:syncing?T.accent:T.green,marginTop:1}}>{syncing?"⏳ Sincronizando...":"☁️ Sincronizado"}</div>
+          <div style={{fontSize:12,fontWeight:700,color:T.white,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{demo ? "Garagem demonstrativa" : user?.displayName||"Usuário"}</div>
+          <div style={{fontSize:10,color:syncing?T.accent:T.green,marginTop:1}}>{demo ? "Dados fictícios · sessão local" : syncing?"⏳ Sincronizando...":"☁️ Sincronizado"}</div>
         </div>
-        <button onClick={()=>signOutUser()} style={{background:"none",border:`1px solid ${T.border}`,borderRadius:7,cursor:"pointer",color:T.muted,padding:"4px 8px",fontSize:11,fontFamily:"inherit"}} title="Sair">Sair</button>
+        <button onClick={()=>demo ? window.location.assign("/") : signOutUser()} style={{background:"none",border:`1px solid ${T.border}`,borderRadius:7,cursor:"pointer",color:T.muted,padding:"4px 8px",fontSize:11,fontFamily:"inherit"}} title="Sair">Sair</button>
       </div>
       <div style={{padding:"14px 14px 12px",borderBottom:`1px solid ${T.border}`}}>
         <div style={{fontSize:10,fontWeight:700,color:T.muted,letterSpacing:"0.08em",marginBottom:9,textTransform:"uppercase"}}>Meu Carro</div>
@@ -625,7 +649,7 @@ export default function App(){
           <div style={{background:T.surf,borderBottom:`1px solid ${T.border}`,padding:"11px 16px",display:"flex",alignItems:"center",justifyContent:"space-between",position:"sticky",top:0,zIndex:100}}>
             <div style={{display:"flex",alignItems:"center",gap:8}}>
               {user?.photoURL&&<img src={user.photoURL} alt="" style={{width:28,height:28,borderRadius:"50%"}}/>}
-              <div><div style={{fontSize:14,fontWeight:800,color:T.white}}>{ALL.find(i=>i.id===tab)?.l||"Golf Manager"}</div><div style={{fontSize:10,color:syncing?T.accent:T.green}}>{syncing?"⏳ Sincronizando...":"☁️ Salvo"}</div></div>
+              <div><div style={{fontSize:14,fontWeight:800,color:T.white}}>{ALL.find(i=>i.id===tab)?.l||"Golf Manager"}</div><div style={{fontSize:10,color:syncing?T.accent:T.green}}>{demo ? <a href="/" style={{color:T.accent}}>Demonstração · Sair</a> : syncing?"⏳ Sincronizando...":"☁️ Salvo"}</div></div>
             </div>
             <div style={{display:"flex",gap:8,alignItems:"center"}}>
               {alertCount>0&&<Badge c={T.red}>{alertCount}</Badge>}
@@ -865,7 +889,7 @@ function PageContent({T,b,Pc,Uc,data,S,smartAlerts,alertCount,tab,setTab,openMod
     return (
       <div>
         <PageHdr T={T} title="Relatório Mensal" sub="Resumo detalhado por mês"/>
-        <AnnualOverview records={S.mesMap} selected={mesSel} onSelect={setMesSel} />
+        <AnnualOverview theme={T} records={S.mesMap} selected={mesSel} onSelect={setMesSel} />
         <h3>{mesNome(mesSel.slice(5))} de {mesSel.slice(0,4)}</h3>
         {totalMes===0 && <p>Nenhum gasto registrado neste mês.</p>}
         {totalMes>0&&<>
