@@ -68,12 +68,9 @@ O README original também descreve a adição do aplicativo à tela inicial do A
 - **Segurança:** testar as regras do Firestore e evitar credenciais sensíveis no front-end.
 - **Confiabilidade:** verificar navegação e persistência nos ambientes efetivamente utilizados.
 
-## Melhorias propostas
-
 ## Próxima melhoria
 
-- [ ] Criar um teste automatizado para o cálculo dos gastos mensais. No cenário demonstrativo de janeiro de 2027, o relatório deve somar R$ 240,00 de combustível e R$ 150,00 de óleo e exibir o total de R$ 390,00.s.
-
+- [ ] Criar um teste automatizado para o cálculo dos gastos mensais. No cenário demonstrativo de janeiro de 2027, o relatório deve somar R$ 240,00 de combustível e R$ 150,00 de óleo e exibir o total de R$ 390,00.
 ## Desenvolvedor
 
 **Eliseu Oliveira** · [GitHub](https://github.com/Eliseu-Oliveira) · [LinkedIn](https://www.linkedin.com/in/eliseu-germano/)
