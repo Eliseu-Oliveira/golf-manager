@@ -70,7 +70,9 @@ O README original também descreve a adição do aplicativo à tela inicial do A
 
 ## Melhorias propostas
 
-Estas são sugestões, **não funcionalidades comprovadamente prontas**: documentar as telas existentes, incluir imagens do aplicativo, testar as regras do Firestore, criar testes automatizados e registrar procedimentos de backup se houver dados persistidos.
+## Próxima melhoria
+
+- [ ] Criar um teste automatizado para o cálculo dos gastos mensais. No cenário demonstrativo de janeiro de 2027, o relatório deve somar R$ 240,00 de combustível e R$ 150,00 de óleo e exibir o total de R$ 390,00.s.
 
 ## Desenvolvedor
 
