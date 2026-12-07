@@ -7,9 +7,57 @@
 .gm-months button { font: inherit; text-align: left; color: inherit; background: transparent; border: 1px solid #798895; border-radius: .6rem; padding: .65rem; cursor: pointer; }
 .gm-months strong { display: block; margin-top: .4rem; }
 .gm-months button[aria-pressed="true"] { background: #095252; color: white; border-color: #58cbbc; }
-.gm-demo { box-sizing: border-box; min-height: 100vh; background: #0c1720; color: #eff7fa; font: 1rem/1.5 system-ui,sans-serif; padding: clamp(1rem,5vw,4rem); }
-.gm-shell { max-width: 60rem; margin: auto; }
-.gm-demo h1 { font-size: clamp(1.8rem,5vw,3.4rem); margin: .4rem 0; line-height: 1.1; }
-.gm-demo .gm-year { background: #132631; border-color: #526773; }
-.gm-demo dl div { display: flex; justify-content: space-between; max-width: 28rem; padding: .4rem 0; border-bottom: 1px solid #526773; }
-.gm-demo a { color: #8ce4d6; }
+
+.garage-report { min-height:100vh; color:#172c35; background:#f3f5f4; font: 15px/1.5 Inter, system-ui, sans-serif; font-variant-numeric:tabular-nums; }
+.garage-report * { box-sizing:border-box; }
+.gr-wrap { width:min(1180px, 91%); margin:auto; }
+.gr-top { background:#112c36; color:white; }
+.gr-nav,.gr-intro { display:flex; align-items:center; justify-content:space-between; gap:20px; }
+.gr-nav { min-height:70px; }
+.gr-brand { display:flex; align-items:center; gap:12px; font-size:19px; letter-spacing:-.6px; }
+.gr-brand i { display:grid; place-items:center; width:34px; height:34px; background:#a6e4c6; color:#123739; border-radius:8px; font: bold 30px/1 Georgia,serif; }
+.gr-nav a { color:white; font-weight:600; text-decoration:none; padding:8px 12px; border:1px solid #70868b; border-radius:7px; }
+.gr-nav a:hover { background:#264650; }
+.gr-body { padding:clamp(28px,5vw,68px) 0 30px; }
+.gr-intro { margin-bottom:28px; }
+.gr-label { margin:0 0 7px; color:#46665e; font-size:11px; font-weight:750; text-transform:uppercase; letter-spacing:.13em; }
+.gr-intro h1 { font-size:clamp(32px,4.5vw,62px); line-height:1.08; letter-spacing:-.055em; margin:0; }
+.gr-intro h1 small { font-size:.52em; color:#5b7077; font-weight:500; letter-spacing:-.035em; }
+.gr-filter { display:grid; gap:4px; font-size:12px; font-weight:600; color:#485e65; }
+.gr-filter select { background:white; color:#172c35; font:600 16px Inter,system-ui,sans-serif; padding:9px 12px; border:1px solid #afbfbe; border-radius:7px; }
+.gr-summary { display:grid; grid-template-columns:1.22fr 1fr 1fr; gap:14px; margin-bottom:20px; }
+.gr-summary > div,.gr-panel { background:#fff; border:1px solid #d4dedb; border-radius:14px; padding:clamp(18px,2.4vw,32px); }
+.gr-summary > div { display:flex; flex-direction:column; align-items:flex-start; }
+.gr-summary span { font-weight:600; }
+.gr-summary strong { font-size:clamp(24px,3vw,44px); line-height:1.2; margin:14px 0 8px; letter-spacing:-.06em; }
+.gr-summary small,.gr-panel > p:not(.gr-label),.garage-report footer { color:#546971; }
+.gr-summary .gr-primary { background:repeating-radial-gradient(ellipse at 115% 150%,transparent 0 18px,#ffffff08 19px 20px),#163d41; color:white; border-color:#163d41; }
+.gr-primary small { color:#beded2; }
+.gr-panels { display:grid; grid-template-columns:minmax(0,1.7fr) minmax(0,1fr); gap:18px; }
+.gr-panel h2 { font-size:22px; line-height:1.25; letter-spacing:-.045em; margin:0; }
+.gr-panel > p:not(.gr-label) { margin:6px 0 18px; font-size:14px; }
+.gr-plot { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:3px; background:repeating-linear-gradient(to top,transparent 0 39px,#e3eae7 39px 40px) left top/100% 160px no-repeat; }
+.gr-plot button { padding:0; border:0; color:#52666a; background:transparent; font:600 11px/1.4 Inter,system-ui,sans-serif; cursor:pointer; }
+.gr-track { display:flex; height:160px; align-items:flex-end; justify-content:center; border-bottom:1px solid #cddbd5; margin-bottom:7px; }
+.gr-track > span { display:block; min-height:3px; width:65%; max-width:38px; border-radius:5px 5px 0 0; background:#adc1bd; }
+.gr-plot button[aria-pressed=true] { color:#005d4e; text-decoration:underline; text-underline-offset:3px; }
+.gr-plot button[aria-pressed=true] .gr-track > span,.gr-plot button:hover .gr-track > span { background:#147665; }
+.garage-report :focus-visible { outline:3px solid #077ca2; outline-offset:2px; }
+.gr-panel dl { margin:22px 0 0; }
+.gr-panel dl > div { display:grid; grid-template-columns:1fr auto; gap:7px; margin-bottom:16px; }
+.gr-panel dd { margin:0; font-weight:700; }
+.gr-meter { grid-column:1/-1; height:5px; background:#e9efed; border-radius:4px; }
+.gr-meter i { display:block; height:100%; background:#43887c; border-radius:inherit; }
+.gr-panel .gr-empty { padding:22px 0; }
+.garage-report footer { margin-top:22px; font-size:12px; }
+@media(max-width:760px) {
+ .gr-panels { grid-template-columns:1fr; }
+ .gr-summary { grid-template-columns:1fr 1fr; gap:9px; }
+ .gr-primary { grid-column:1/-1; }
+ .gr-intro { flex-wrap:wrap; }
+ .gr-summary > div { padding:16px; }
+ .gr-summary strong { font-size:clamp(19px,4.9vw,32px); }
+ .gr-summary .gr-primary strong { font-size:36px; }
+ .gr-plot { gap:0; }
+ .gr-plot button { font-size:10px; }
+}
