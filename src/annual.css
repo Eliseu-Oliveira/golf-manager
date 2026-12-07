@@ -12,4 +12,13 @@
 .gm-periods button[aria-pressed=true] { text-decoration:underline; text-underline-offset:3px; font-weight:750; }
 .gm-periods button[aria-pressed=true] i,.gm-periods button:hover i { background:var(--active); }
 .gm-year :focus-visible { outline:2px solid var(--active); outline-offset:1px; }
-@media(max-width:420px) { .gm-periods button { font-size:10px; } }
+.gm-year header, .gm-filters { flex-wrap:wrap; }
+.gm-filters { display:flex; gap:12px; }
+.gm-track i[hidden] { display:none; }
+.gm-period-summary { margin:16px 0 0; color:var(--ink); font-size:14px; font-variant-numeric:tabular-nums; }
+@media(max-width:600px) {
+  .gm-periods { grid-template-columns:repeat(6,minmax(0,1fr)); row-gap:12px; background:none; }
+  .gm-track { height:64px; }
+  .gm-periods button { font-size:12px; }
+  .gm-filters select { min-height:44px; }
+}
