@@ -1,3 +1,5 @@
+import { INITIAL, createDemoData } from "./demoData.mjs";
+import { gastosPorMes, totalDoMes } from "./monthlyReport.mjs";
 import { AnnualOverview } from "./AnnualOverview.jsx";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import {
@@ -97,12 +99,6 @@ const MANUTENCAO = [
   {item:"Rotação de pneus",             intervalo:"10.000 km",            urgencia:"baixa", km:10000},
   {item:"Bateria (verificar)",          intervalo:"24 meses",             urgencia:"media", km:null},
 ];
-const INITIAL = {
-  car:{marca:"Volkswagen",modelo:"Golf Generation",ano:2004,motor:"1.6 8v",placa:"",cor:"",kmAtual:0},
-  abastecimentos:[], trocasOleo:[], servicos:[], pneus:[],
-  alertas:[], documentos:[], despesasFixas:[],
-  onboardingDone: false,
-};
 // Local fallback (used while loading from Firestore)
 const memStore = {};
 function loadLocalData(){ try{ const r=localStorage.getItem(SK); if(r) return {...INITIAL,...JSON.parse(r)}; }catch(e){ try{ const r=memStore[SK]; if(r) return {...INITIAL,...JSON.parse(r)}; }catch(e2){} } return INITIAL; }
@@ -293,27 +289,6 @@ function Onboarding({T,onFinish}){
 }
 
 // ─── MAIN APP ────────────────────────────────────────────────────────────────
-function createDemoData() {
-  const fuel = (id, data, km, litros, pessoa) => ({
-    id, data, km, litros, pessoa, valorLitro: 6, total: litros * 6,
-    tipo: "Gasolina", posto: "Posto Central",
-  });
-  return {
-    ...INITIAL, onboardingDone: true, car: { ...INITIAL.car, kmAtual: 149520 },
-    abastecimentos: [
-      fuel(4, "2027-03-12", 149520, 32.5, "Eliseu"),
-      fuel(3, "2027-02-10", 149210, 35, "Elias"),
-      fuel(2, "2027-01-16", 148860, 40, "Eliseu"),
-      fuel(1, "2026-12-18", 148480, 30, "Elias"),
-    ],
-    trocasOleo: [{id:5, data:"2027-01-18", km:148870, valor:150, oficina:"Oficina Central", proxKm:158870}],
-    pneus: [{id:6, data:"2027-02-12", km:149220, tipo:"Substituição", valor:320}],
-    servicos: [
-      {id:7, data:"2027-03-13", km:149520, tipo:"Alinhamento", valor:90},
-      {id:8, data:"2026-12-19", km:148490, tipo:"Balanceamento", valor:95},
-    ],
-  };
-}
 
 export default function App({demo = false}){
   const [data,setData]     = useState(demo ? createDemoData : loadLocalData);
@@ -469,9 +444,7 @@ export default function App({demo = false}){
     const precosLinha=ab.filter(a=>a.data&&a.valorLitro).sort((a,b)=>a.data.localeCompare(b.data)).map(a=>({v:a.valorLitro,l:a.data.slice(5)}));
 
     // gastos mensais stacked
-    const mesMap={};
-    const addM=(item,cat)=>{ const d=item.data||item.vencimento; if(!d)return; const m=d.slice(0,7); if(!mesMap[m]) mesMap[m]={ab:0,oleo:0,serv:0,pneu:0,doc:0}; mesMap[m][cat]+=(item.total||item.valor||0); };
-    ab.forEach(i=>addM(i,"ab")); data.trocasOleo.forEach(i=>addM(i,"oleo")); data.servicos.forEach(i=>addM(i,"serv")); data.pneus.forEach(i=>addM(i,"pneu")); data.documentos.forEach(i=>addM(i,"doc"));
+    const mesMap = gastosPorMes(data);
     const meses=Object.keys(mesMap).sort().slice(-8);
     const mesLabels=meses.map(m=>{ const[y,mo]=m.split("-"); return `${mesNome(mo)}/${y.slice(2)}`; });
     const stackSeries=[{label:"Combustível",color:T.accent,values:meses.map(m=>mesMap[m].ab)},{label:"Óleo",color:T.green,values:meses.map(m=>mesMap[m].oleo)},{label:"Serviços",color:T.blue,values:meses.map(m=>mesMap[m].serv)},{label:"Pneus",color:T.purple,values:meses.map(m=>mesMap[m].pneu)},{label:"Docs",color:T.teal,values:meses.map(m=>mesMap[m].doc)}];
@@ -878,7 +851,7 @@ function PageContent({T,b,Pc,Uc,data,S,smartAlerts,alertCount,tab,setTab,openMod
   // ══ RELATÓRIO MENSAL ══
   if(tab==="mensal"){
     const mesData=S.mesMap[mesSel]||{ab:0,oleo:0,serv:0,pneu:0,doc:0};
-    const totalMes=Object.values(mesData).reduce((a,b)=>a+b,0);
+    const totalMes = totalDoMes(mesData);
     const abMes=data.abastecimentos.filter(a=>a.data?.slice(0,7)===mesSel);
     const servMes=data.servicos.filter(s=>s.data?.slice(0,7)===mesSel);
     const oleoMes=data.trocasOleo.filter(s=>s.data?.slice(0,7)===mesSel);
