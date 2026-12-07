@@ -11,7 +11,7 @@ Aplicação web pessoal para centralizar informações relacionadas ao **Volkswa
 
 ## Motivação
 
-O Golf Manager foi concebido para reunir informações do veículo em um único ambiente digital, com estrutura preparada para desenvolvimento web, publicação e uso em diferentes dispositivos.
+Criei o Golf Manager para acompanhar quanto gasto com meu Golf Generation 2004. No relatório mensal, consigo ver quanto foi para combustível, óleo e manutenção. O gráfico anual me ajuda a comparar os meses e identificar quando os gastos aumentaram.
 
 ## Stack e infraestrutura identificadas
 
