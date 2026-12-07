@@ -1,0 +1,25 @@
+const categories = {
+  abastecimentos: "ab",
+  trocasOleo: "oleo",
+  servicos: "serv",
+  pneus: "pneu",
+  documentos: "doc",
+};
+
+export function gastosPorMes(data) {
+  const months = {};
+  for (const [collection, category] of Object.entries(categories)) {
+    for (const item of data[collection]) {
+      const date = item.data || item.vencimento;
+      if (!date) continue;
+      const month = date.slice(0, 7);
+      months[month] ??= { ab: 0, oleo: 0, serv: 0, pneu: 0, doc: 0 };
+      months[month][category] += item.total || item.valor || 0;
+    }
+  }
+  return months;
+}
+
+export function totalDoMes(categories = {}) {
+  return Object.values(categories).reduce((sum, amount) => sum + amount, 0);
+}
