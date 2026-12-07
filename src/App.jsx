@@ -1,5 +1,5 @@
 import { INITIAL, createDemoData } from "./demoData.mjs";
-import { gastosPorMes, totalDoMes } from "./monthlyReport.mjs";
+import { gastosPorMes, lancamentosDoMes, totalDoMes } from "./monthlyReport.mjs";
 import { AnnualOverview } from "./AnnualOverview.jsx";
 import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import {
@@ -853,8 +853,7 @@ function PageContent({T,b,Pc,Uc,data,S,smartAlerts,alertCount,tab,setTab,openMod
     const mesData=S.mesMap[mesSel]||{ab:0,oleo:0,serv:0,pneu:0,doc:0};
     const totalMes = totalDoMes(mesData);
     const abMes=data.abastecimentos.filter(a=>a.data?.slice(0,7)===mesSel);
-    const servMes=data.servicos.filter(s=>s.data?.slice(0,7)===mesSel);
-    const oleoMes=data.trocasOleo.filter(s=>s.data?.slice(0,7)===mesSel);
+    const entries = lancamentosDoMes(data, mesSel);
     const kmMes=abMes.length>=2?Math.max(...abMes.map(a=>a.km||0))-Math.min(...abMes.map(a=>a.km||0)):0;
     const litrosMes=abMes.reduce((a,b)=>a+(b.litros||0),0);
     const abEliseuMes=abMes.filter(a=>a.pessoa==="Eliseu").reduce((a,b)=>a+(b.total||0),0);
@@ -870,12 +869,27 @@ function PageContent({T,b,Pc,Uc,data,S,smartAlerts,alertCount,tab,setTab,openMod
             {[{l:"Total do Mês",v:fmtR(totalMes),c:T.accent},{l:"Km Rodados",v:kmMes?fmtKm(kmMes)+" km":"—",c:T.blue},{l:"Litros",v:litrosMes?`${litrosMes.toFixed(1)}L`:"—",c:T.green},{l:"Abastecimentos",v:String(abMes.length),c:T.purple}].map(k=><SCard T={T} key={k.l} c={k.c}><div style={{fontSize:11,fontWeight:600,color:T.muted,textTransform:"uppercase",letterSpacing:"0.08em",marginBottom:5}}>{k.l}</div><div style={{fontSize:20,fontWeight:800,color:k.c}}>{k.v}</div></SCard>)}
           </Grid>
           <Grid cols={280}>
-            <Card T={T}><CTitle T={T} icon={IC.chart}>Gastos do mês</CTitle>{[{l:"Combustível",v:mesData.ab,c:T.accent},{l:"Óleo",v:mesData.oleo,c:T.green},{l:"Serviços",v:mesData.serv,c:T.blue},{l:"Pneus",v:mesData.pneu,c:T.purple},{l:"Documentos",v:mesData.doc,c:T.teal}].filter(it=>it.v>0).map(it=><div key={it.l} style={{marginBottom:9}}><div style={{display:"flex",justifyContent:"space-between",fontSize:13,marginBottom:2}}><span style={{color:T.sub}}>{it.l}</span><span style={{fontWeight:700,color:it.c}}>{fmtR(it.v)}</span></div><BTrack c={it.c} pct={totalMes?(it.v/totalMes)*100:0}/></div>)}</Card>
+            <Card T={T}><CTitle T={T} icon={IC.chart}>Gastos do mês</CTitle>{[{l:"Combustível",v:mesData.ab,c:T.accent},{l:"Óleo",v:mesData.oleo,c:T.green},{l:"Serviços",v:mesData.serv,c:T.blue},{l:"Pneus",v:mesData.pneu,c:T.purple},{l:"Documentos",v:mesData.doc,c:T.teal}].filter(it=>it.v>0).sort((a,b)=>b.v-a.v).map(it=><div key={it.l} style={{marginBottom:9}}><div style={{display:"flex",justifyContent:"space-between",fontSize:13,marginBottom:2}}><span style={{color:T.sub}}>{it.l}</span><span style={{fontWeight:700,color:it.c}}>{fmtR(it.v)} · {(it.v/totalMes).toLocaleString("pt-BR", {style:"percent", maximumFractionDigits:1})}</span></div><BTrack c={it.c} pct={totalMes?(it.v/totalMes)*100:0}/></div>)}</Card>
             <Card T={T}><CTitle T={T} icon={IC.person}>Combustível por pessoa</CTitle>{[[{l:"Eliseu",v:abEliseuMes,c:Pc.Eliseu},{l:"Elias",v:abEliasMes,c:Pc.Elias}].map(p=><div key={p.l} style={{marginBottom:12}}><div style={{display:"flex",justifyContent:"space-between",fontSize:13,marginBottom:2}}><span style={{fontWeight:700,color:p.c}}>{p.l}</span><span style={{fontWeight:800,color:T.white}}>{fmtR(p.v)}</span></div><BTrack c={p.c} pct={mesData.ab?(p.v/mesData.ab)*100:0}/></div>)]}</Card>
           </Grid>
-          {abMes.length>0&&<Card T={T} style={{marginBottom:14}}><CTitle T={T} icon={IC.fuel}>Abastecimentos do mês</CTitle>{abMes.map((a,i)=><div key={i} style={{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:`1px solid ${T.border}`,fontSize:13}}><div><span style={{fontWeight:600}}>{a.posto||"Posto"}</span><span style={{color:T.muted,marginLeft:8}}>{a.data} · {a.litros}L · {a.pessoa||""}</span></div><span style={{fontWeight:700,color:T.accent}}>{fmtR(a.total)}</span></div>)}</Card>}
-          {(servMes.length>0||oleoMes.length>0)&&<Card T={T}><CTitle T={T} icon={IC.wrench}>Manutenção do mês</CTitle>{[...oleoMes.map(s=>({...s,cat:"Óleo"})),...servMes].map((s,i)=><div key={i} style={{display:"flex",justifyContent:"space-between",padding:"8px 0",borderBottom:`1px solid ${T.border}`,fontSize:13}}><div><span style={{fontWeight:600}}>{s.tipo||s.cat}</span><span style={{color:T.muted,marginLeft:8}}>{s.data} · {s.oficina||""}</span></div><span style={{fontWeight:700,color:T.accent}}>{fmtR(s.valor)}</span></div>)}</Card>}
         </>}
+        {entries.length > 0 && <Card T={T}>
+          <CTitle T={T} icon={IC.report}>Lançamentos do mês</CTitle>
+          <ul style={{listStyle:"none", margin:0, padding:0}}>
+            {entries.map(entry => (
+              <li key={entry.key} style={{display:"flex", alignItems:"baseline", gap:12, justifyContent:"space-between", padding:"8px 0", borderBottom:"1px solid " + T.border}}>
+                <div>
+                  <strong>{entry.label}</strong>
+                  <div style={{fontSize:13, color:T.sub}}>
+                    <time dateTime={entry.date}>{entry.date.slice(0,10).split("-").reverse().join("/")}</time>
+                    {entry.detail && " · " + entry.detail}
+                  </div>
+                </div>
+                <strong style={{whiteSpace:"nowrap", color:T.accent}}>{fmtR(entry.amount)}</strong>
+              </li>
+            ))}
+          </ul>
+        </Card>}
       </div>
     );
   }

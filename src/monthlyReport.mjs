@@ -23,3 +23,26 @@ export function gastosPorMes(data) {
 export function totalDoMes(categories = {}) {
   return Object.values(categories).reduce((sum, amount) => sum + amount, 0);
 }
+
+const entryLabels = {
+  abastecimentos: "Combustível", trocasOleo: "Óleo", servicos: "Serviços",
+  pneus: "Pneus", documentos: "Documentos",
+};
+
+export function lancamentosDoMes(data, month) {
+  const entries = [];
+  for (const collection of Object.keys(categories)) {
+    for (const item of data[collection]) {
+      const date = item.data || item.vencimento;
+      if (date?.slice(0, 7) !== month) continue;
+      const details = collection === "abastecimentos"
+        ? [item.posto, item.litros != null && item.litros + " L", item.pessoa]
+        : [item.tipo, item.oficina, collection === "documentos" && (item.pago ? "Pago" : "Pendente")];
+      entries.push({
+        key: collection + "-" + item.id, date, label: entryLabels[collection],
+        detail: details.filter(Boolean).join(" · "), amount: item.total || item.valor || 0,
+      });
+    }
+  }
+  return entries.sort((a, b) => b.date.localeCompare(a.date));
+}
